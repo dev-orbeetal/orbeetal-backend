@@ -49,6 +49,7 @@ MIDDLEWARE = [
     "corsheaders.middleware.CorsMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
+    "api.caching.ApiNoStoreMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
@@ -97,6 +98,35 @@ else:
         "default": {
             "ENGINE": "django.db.backends.sqlite3",
             "NAME": BASE_DIR / "db.sqlite3",
+        }
+    }
+
+# Public CMS responses share one cache across Gunicorn workers. Set REDIS_URL
+# in production (localhost, its own DB number, a password). Leave it unset
+# locally and the workers share a file cache instead. Sessions stay in the
+# database either way. Socket timeouts let a down Redis fall through to the
+# database instead of holding a worker.
+_redis_url = env_value("REDIS_URL")
+if _redis_url:
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.redis.RedisCache",
+            "LOCATION": _redis_url,
+            "KEY_PREFIX": env_value("CACHE_KEY_PREFIX", default="orbeetal"),
+            "OPTIONS": {
+                "socket_connect_timeout": 1,
+                "socket_timeout": 1,
+            },
+        }
+    }
+else:
+    CACHES = {
+        "default": {
+            "BACKEND": env_value(
+                "CACHE_BACKEND",
+                default="django.core.cache.backends.filebased.FileBasedCache",
+            ),
+            "LOCATION": env_value("CACHE_LOCATION", default=str(BASE_DIR / ".cache")),
         }
     }
 

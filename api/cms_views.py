@@ -12,6 +12,7 @@ from rest_framework.generics import (
 from rest_framework import status
 from rest_framework.response import Response
 
+from .caching import PublicCacheMixin
 from .media import media_usage
 from .models import (
     Client,
@@ -56,7 +57,7 @@ from .serializers import (
 )
 
 
-class PublicSlideList(ListAPIView):
+class PublicSlideList(PublicCacheMixin, ListAPIView):
     authentication_classes = []
     permission_classes = [AllowAny]
     serializer_class = PublicSlideSerializer
@@ -64,7 +65,7 @@ class PublicSlideList(ListAPIView):
     queryset = Slide.objects.filter(is_active=True)
 
 
-class PublicProjectList(ListAPIView):
+class PublicProjectList(PublicCacheMixin, ListAPIView):
     authentication_classes = []
     permission_classes = [AllowAny]
     serializer_class = PublicProjectSerializer
@@ -72,7 +73,7 @@ class PublicProjectList(ListAPIView):
     queryset = Project.objects.filter(is_active=True, status=Project.STATUS_FINISHED)
 
 
-class PublicServiceList(ListAPIView):
+class PublicServiceList(PublicCacheMixin, ListAPIView):
     authentication_classes = []
     permission_classes = [AllowAny]
     serializer_class = PublicServiceSerializer
@@ -80,7 +81,7 @@ class PublicServiceList(ListAPIView):
     queryset = Service.objects.filter(is_active=True)
 
 
-class PublicTeamMemberList(ListAPIView):
+class PublicTeamMemberList(PublicCacheMixin, ListAPIView):
     authentication_classes = []
     permission_classes = [AllowAny]
     serializer_class = PublicTeamMemberSerializer
@@ -88,7 +89,7 @@ class PublicTeamMemberList(ListAPIView):
     queryset = TeamMember.objects.filter(is_active=True)
 
 
-class PublicTestimonialList(ListAPIView):
+class PublicTestimonialList(PublicCacheMixin, ListAPIView):
     authentication_classes = []
     permission_classes = [AllowAny]
     serializer_class = PublicTestimonialSerializer
@@ -96,7 +97,7 @@ class PublicTestimonialList(ListAPIView):
     queryset = Testimonial.objects.filter(is_active=True)
 
 
-class PublicFAQList(ListAPIView):
+class PublicFAQList(PublicCacheMixin, ListAPIView):
     authentication_classes = []
     permission_classes = [AllowAny]
     serializer_class = PublicFAQSerializer
@@ -104,7 +105,7 @@ class PublicFAQList(ListAPIView):
     queryset = FAQ.objects.filter(is_active=True)
 
 
-class PublicProductList(ListAPIView):
+class PublicProductList(PublicCacheMixin, ListAPIView):
     authentication_classes = []
     permission_classes = [AllowAny]
     serializer_class = PublicProductSerializer
@@ -112,7 +113,7 @@ class PublicProductList(ListAPIView):
     queryset = Product.objects.filter(is_active=True)
 
 
-class PublicDepartmentList(ListAPIView):
+class PublicDepartmentList(PublicCacheMixin, ListAPIView):
     authentication_classes = []
     permission_classes = [AllowAny]
     serializer_class = PublicDepartmentSerializer
@@ -245,7 +246,7 @@ def _homepage():
     return obj
 
 
-class PublicClientList(ListAPIView):
+class PublicClientList(PublicCacheMixin, ListAPIView):
     authentication_classes = []
     permission_classes = [AllowAny]
     serializer_class = PublicClientSerializer
@@ -253,7 +254,7 @@ class PublicClientList(ListAPIView):
     queryset = Client.objects.filter(is_active=True)
 
 
-class PublicSite(RetrieveAPIView):
+class PublicSite(PublicCacheMixin, RetrieveAPIView):
     authentication_classes = []
     permission_classes = [AllowAny]
     serializer_class = PublicSiteSerializer
@@ -262,7 +263,7 @@ class PublicSite(RetrieveAPIView):
         return _homepage()
 
 
-class PublicHomepage(RetrieveAPIView):
+class PublicHomepage(PublicCacheMixin, RetrieveAPIView):
     authentication_classes = []
     permission_classes = [AllowAny]
     serializer_class = PublicHomepageSerializer
