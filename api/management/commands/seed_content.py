@@ -22,7 +22,7 @@ SLIDES = [
             "Enterprise-grade web solutions engineered for performance, security, "
             "and growth — from concept to deployment."
         ),
-        "image_fallback": "/images/web.png",
+        "image_fallback": "/images/web.jpg",
         "primary_cta_label": "Meet Our Experts",
         "primary_cta_href": "/contact",
         "secondary_cta_label": "View Our Work",
@@ -36,7 +36,7 @@ SLIDES = [
             "Native and cross-platform apps that deliver seamless experiences "
             "across every device your customers use."
         ),
-        "image_fallback": "/images/mobile.png",
+        "image_fallback": "/images/mobile.jpg",
         "primary_cta_label": "Start a Project",
         "primary_cta_href": "/contact",
         "secondary_cta_label": "Explore Services",
@@ -50,7 +50,7 @@ SLIDES = [
             "Secure, resilient cloud architecture that grows with your business "
             "— optimized for speed and reliability."
         ),
-        "image_fallback": "/images/cloud.png",
+        "image_fallback": "/images/cloud.jpg",
         "primary_cta_label": "Talk to Us",
         "primary_cta_href": "/contact",
         "secondary_cta_label": "Learn More",
@@ -64,7 +64,7 @@ SLIDES = [
             "Data-driven strategies that amplify your brand, generate qualified "
             "leads, and accelerate revenue growth."
         ),
-        "image_fallback": "/images/dig.png",
+        "image_fallback": "/images/dig.jpg",
         "primary_cta_label": "Get Started",
         "primary_cta_href": "/contact",
         "secondary_cta_label": "See Portfolio",
@@ -78,7 +78,7 @@ SLIDES = [
             "Intelligent automation and AI integrations that transform workflows "
             "and unlock competitive advantage."
         ),
-        "image_fallback": "/images/chatbot.png",
+        "image_fallback": "/images/chatbot.jpg",
         "primary_cta_label": "Meet Our Experts",
         "primary_cta_href": "/contact",
         "secondary_cta_label": "Explore More",
@@ -113,7 +113,7 @@ PROJECTS = [
             "Exam Management",
             "Class Management",
         ],
-        "image_fallback": "/images/mockups/education.png",
+        "image_fallback": "/images/mockups/education.jpg",
         "logo_fallback": "/logo-small.jpeg",
         "related_name": "Rahik Ibne Forman",
         "related_role": "Supervisor",
@@ -131,7 +131,7 @@ PROJECTS = [
             "Watering & Care Alerts",
             "Fertilizer Recommendations",
         ],
-        "image_fallback": "/images/mockups/plant.png",
+        "image_fallback": "/images/mockups/plant.jpg",
         "logo_fallback": "/logo-small.jpeg",
         "related_name": "Mst. Samia Aktar Sathi",
         "related_role": "",
@@ -143,7 +143,7 @@ PROJECTS = [
         "category": Project.CATEGORY_CLIENT,
         "url": "https://www.munabooks.com",
         "features": ["Orders", "Products", "Reports", "Users"],
-        "image_fallback": "/images/mockups/munabooks.png",
+        "image_fallback": "/images/mockups/munabooks.jpg",
         "logo_fallback": "/logo-small.jpeg",
         "related_name": "Muslim Ummah of North America",
         "related_role": "",
@@ -160,7 +160,7 @@ PROJECTS = [
             "Deceased Records Management",
             "Payment & Documentation",
         ],
-        "image_fallback": "/images/mockups/cemetery.png",
+        "image_fallback": "/images/mockups/cemetery.jpg",
         "logo_fallback": "/logo-small.jpeg",
         "related_name": "Muslim Ummah of North America",
         "related_role": "",
@@ -177,7 +177,7 @@ PROJECTS = [
             "Air Filtration Units",
             "Environmental Monitoring",
         ],
-        "image_fallback": "/images/mockups/airy.png",
+        "image_fallback": "/images/mockups/airy.jpg",
         "logo_fallback": "/logo-small.jpeg",
         "related_name": "Airy International",
         "related_role": "",
@@ -194,7 +194,7 @@ PROJECTS = [
             "Air Filtration Units",
             "Environmental Monitoring",
         ],
-        "image_fallback": "/images/mockups/cleanroom.png",
+        "image_fallback": "/images/mockups/cleanroom.jpg",
         "logo_fallback": "/logo-small.jpeg",
         "related_name": "Cleanroom AC",
         "related_role": "",
@@ -215,7 +215,7 @@ PROJECTS = [
             "Event Coverage",
             "Student Engagement",
         ],
-        "image_fallback": "/images/mockups/ruet-logo.png",
+        "image_fallback": "/images/mockups/ruet-logo.jpg",
         "logo_fallback": "/logo-small.jpeg",
         "related_name": "RUET Reporters Unity",
         "related_role": "",
@@ -237,7 +237,7 @@ PROJECTS = [
             "Event Timeline",
             "Public Awareness",
         ],
-        "image_fallback": "/images/mockups/july.png",
+        "image_fallback": "/images/mockups/july.jpg",
         "logo_fallback": "/logo-small.jpeg",
         "related_name": "July Heroes",
         "related_role": "",
@@ -254,7 +254,7 @@ PROJECTS = [
             "Air Filtration Units",
             "Environmental Monitoring",
         ],
-        "image_fallback": "/images/mockups/airy-filtration.png",
+        "image_fallback": "/images/mockups/airy-filtration.jpg",
         "logo_fallback": "/logo-small.jpeg",
         "related_name": "Airy International",
         "related_role": "",
@@ -266,7 +266,7 @@ PROJECTS = [
         "category": Project.CATEGORY_CLIENT,
         "url": "https://www.cloudx.academy",
         "features": ["Cloud Computing", "AI Training", "Certification", "Hands-on Labs"],
-        "image_fallback": "/images/mockups/cloudx.png",
+        "image_fallback": "/images/mockups/cloudx.jpg",
         "logo_fallback": "/logo-small.jpeg",
         "related_name": "CloudX Academy",
         "related_role": "",
@@ -547,7 +547,7 @@ TESTIMONIALS = [
             "to share truthful journalism and connect with our community. Thank "
             "you, Orbeetal, for bringing our vision to life!"
         ),
-        "image_fallback": "/images/mayeen.png",
+        "image_fallback": "/images/mayeen.jpg",
     },
     {
         "name": "Rakibul Hasan Nur",
@@ -627,7 +627,7 @@ PRODUCTS = [
         ),
         "url": "",
         "features": ["Award Winning", "24/7 Support", "Professional Staff", "Fair Prices"],
-        "image_fallback": "/images/note.png",
+        "image_fallback": "/images/note.jpg",
         "screen_image_fallback": "/images/notess2.png",
     },
     {
@@ -644,7 +644,7 @@ PRODUCTS = [
             "Cloud Backup",
         ],
         "image_fallback": "/images/task.png",
-        "screen_image_fallback": "/images/taskss.png",
+        "screen_image_fallback": "/images/taskss.jpg",
     },
     {
         "name": "E-Learning Hub",
@@ -813,7 +813,7 @@ HOMEPAGE = {
         "solutions. Our mission is simple: solve real-world problems with "
         "purpose-driven tech that makes a difference."
     ),
-    "about_image_fallback": "/images/teams-1.png",
+    "about_image_fallback": "/images/teams-1.jpg",
     "about_cta_label": "Get In Touch",
     "about_cta_href": "/contact",
     "about_badge_value": "5+ Years",
@@ -830,7 +830,7 @@ HOMEPAGE = {
         "A single partner for strategy, design, engineering and growth — "
         "committed to outcomes that move your business forward."
     ),
-    "why_image_fallback": "/images/teams-2.png",
+    "why_image_fallback": "/images/teams-2.jpg",
     "why_items": [
         {
             "title": "Innovative Solutions",
@@ -1093,7 +1093,7 @@ HOMEPAGE = {
                 "Predictive analytics, NLP, computer vision, and automation that "
                 "drive smarter decisions and unlock new opportunities for growth."
             ),
-            "icon": "/images/ai.png",
+            "icon": "/images/ai.jpg",
             "stack": [
                 _tool("OpenAI", "LLM platform", "openai"),
                 _tool("Anthropic", "LLM platform", "anthropic"),

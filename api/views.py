@@ -11,14 +11,13 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .models import (
+    Album,
     Client,
     Department,
     FAQ,
     Inquiry,
     Product,
     Project,
-    Service,
-    Slide,
     TeamMember,
     Testimonial,
 )
@@ -95,14 +94,13 @@ class DashboardView(APIView):
         return Response(
             {
                 "projects": Project.objects.filter(is_active=True).count(),
-                "services": Service.objects.filter(is_active=True).count(),
                 "team_members": TeamMember.objects.filter(is_active=True).count(),
                 "testimonials": Testimonial.objects.filter(is_active=True).count(),
                 "faqs": FAQ.objects.filter(is_active=True).count(),
-                "slides": Slide.objects.filter(is_active=True).count(),
                 "products": Product.objects.filter(is_active=True).count(),
                 "departments": Department.objects.filter(is_active=True).count(),
                 "clients": Client.objects.filter(is_active=True).count(),
+                "albums": Album.objects.filter(is_active=True).count(),
                 "inquiries": Inquiry.objects.count(),
                 "recent_projects": recent_projects,
             }

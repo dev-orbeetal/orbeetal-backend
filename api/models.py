@@ -58,6 +58,10 @@ def client_logo_upload(instance, filename):
     return _media_upload("clients", filename)
 
 
+def album_photo_upload(instance, filename):
+    return _media_upload("albums", filename)
+
+
 def homepage_about_upload(instance, filename):
     return _media_upload("homepage/about", filename)
 
@@ -304,6 +308,30 @@ class Client(CatalogItem):
         validators=[validate_image_file],
     )
     logo_fallback = models.CharField(max_length=500, blank=True)
+
+
+class Album(CatalogItem):
+    description = models.TextField(blank=True)
+    source_url = models.URLField(max_length=500, blank=True)
+
+    class Meta(CatalogItem.Meta):
+        verbose_name = "album"
+        verbose_name_plural = "albums"
+
+
+class AlbumPhoto(models.Model):
+    album = models.ForeignKey(Album, related_name="photos", on_delete=models.CASCADE)
+    image = models.ImageField(
+        upload_to=album_photo_upload,
+        validators=[validate_image_file],
+    )
+    sort_order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["sort_order", "id"]
+
+    def __str__(self):
+        return f"{self.album} photo {self.pk}"
 
 
 class HomepageContent(models.Model):

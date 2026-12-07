@@ -96,7 +96,7 @@ class PublicCacheTests(TestCase):
     def test_every_public_endpoint_is_cacheable(self):
         for path in (
             "slides", "projects", "services", "team", "testimonials", "faqs",
-            "products", "departments", "clients", "homepage", "site",
+            "products", "departments", "clients", "albums", "homepage", "site",
         ):
             with self.subTest(path=path):
                 response = self.get(f"/api/{path}/")
@@ -129,5 +129,5 @@ class MediaCacheTests(TestCase):
     def test_uploaded_media_is_immutable(self):
         middleware = MediaWhiteNoiseMiddleware(lambda request: None)
         test = middleware.immutable_file_test
-        self.assertTrue(test("", "/media/projects/6c3ff4b421ac436da8383107679fb775.png"))
+        self.assertTrue(test("", "/media/projects/6c3ff4b421ac436da8383107679fb775.jpg"))
         self.assertFalse(test("", "/media/projects/logo.png"))

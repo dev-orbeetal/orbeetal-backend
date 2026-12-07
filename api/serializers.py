@@ -2,11 +2,14 @@ import json
 from pathlib import Path
 from urllib.parse import urlparse
 
+from django.db import transaction
 from rest_framework import serializers
 
 from .media import all_media_usage, attach_media_file
 from .models import (
     LIBRARY_MARKER,
+    Album,
+    AlbumPhoto,
     Client,
     Department,
     FAQ,
@@ -439,47 +442,6 @@ class CatalogWriteMixin:
         return attrs
 
 
-class SlideSerializer(CatalogWriteMixin, MediaAttachMixin, serializers.ModelSerializer):
-    required_when_active = {"headline": "Enter a headline before publishing."}
-    media_source_map = {"image_from_media": ("image", "image_fallback")}
-    image_url = serializers.SerializerMethodField()
-    image = cms_image()
-
-    class Meta:
-        model = Slide
-        fields = (
-            "id",
-            "name",
-            "headline",
-            "accent",
-            "description",
-            "image",
-            "image_url",
-            "primary_cta_label",
-            "primary_cta_href",
-            "secondary_cta_label",
-            "secondary_cta_href",
-            "is_active",
-            "sort_order",
-        )
-        extra_kwargs = {"image": {"write_only": True}}
-
-    def get_image_url(self, obj):
-        return absolute_file_url(self.context.get("request"), obj.image, obj.image_fallback)
-
-    def validate_name(self, value):
-        value = (value or "").strip()
-        if not value:
-            raise serializers.ValidationError("Enter a slide title.")
-        return value
-
-    def validate_primary_cta_href(self, value):
-        return clean_href(value)
-
-    def validate_secondary_cta_href(self, value):
-        return clean_href(value)
-
-
 class PublicSlideSerializer(serializers.ModelSerializer):
     tag = serializers.CharField(source="name")
     image = serializers.SerializerMethodField()
@@ -655,36 +617,6 @@ class PublicProjectSerializer(serializers.ModelSerializer):
         if obj.category != Project.CATEGORY_CLIENT:
             return None
         return self._related(obj)
-
-
-class ServiceSerializer(CatalogWriteMixin, MediaAttachMixin, serializers.ModelSerializer):
-    media_source_map = {"image_from_media": ("image", "image_fallback")}
-    image_url = serializers.SerializerMethodField()
-    image = cms_image()
-    content = FeaturesField(required=False)
-
-    class Meta:
-        model = Service
-        fields = (
-            "id",
-            "name",
-            "description",
-            "content",
-            "image",
-            "image_url",
-            "is_active",
-            "sort_order",
-        )
-        extra_kwargs = {"image": {"write_only": True}}
-
-    def get_image_url(self, obj):
-        return absolute_file_url(self.context.get("request"), obj.image, obj.image_fallback)
-
-    def validate_name(self, value):
-        value = (value or "").strip()
-        if not value:
-            raise serializers.ValidationError("Enter a service title.")
-        return value
 
 
 class PublicServiceSerializer(serializers.ModelSerializer):
@@ -1094,6 +1026,139 @@ class PublicClientSerializer(serializers.ModelSerializer):
 
     def get_logo(self, obj):
         return absolute_file_url(self.context.get("request"), obj.logo, obj.logo_fallback)
+
+
+def _photo_ids(value):
+    if value is None or value == "":
+        return []
+    if isinstance(value, (list, tuple)):
+        parts = value
+    else:
+        parts = str(value).split(",")
+    ids = []
+    for part in parts:
+        text = str(part).strip()
+        if text.isdigit():
+            ids.append(int(text))
+    return ids
+
+
+class AlbumSerializer(serializers.ModelSerializer):
+    photos = serializers.SerializerMethodField()
+    cover = serializers.SerializerMethodField()
+    photo_count = serializers.SerializerMethodField()
+    source_url = serializers.URLField(required=False, allow_blank=True, default="")
+
+    class Meta:
+        model = Album
+        fields = (
+            "id",
+            "name",
+            "description",
+            "source_url",
+            "is_active",
+            "sort_order",
+            "cover",
+            "photo_count",
+            "photos",
+        )
+
+    def get_photos(self, obj):
+        request = self.context.get("request")
+        return [
+            {
+                "id": photo.id,
+                "url": absolute_file_url(request, photo.image),
+                "sort_order": photo.sort_order,
+            }
+            for photo in obj.photos.all()
+        ]
+
+    def get_cover(self, obj):
+        photo = obj.photos.first()
+        if not photo:
+            return ""
+        return absolute_file_url(self.context.get("request"), photo.image)
+
+    def get_photo_count(self, obj):
+        return obj.photos.count()
+
+    def validate_name(self, value):
+        value = (value or "").strip()
+        if not value:
+            raise serializers.ValidationError("Enter an album title.")
+        return value
+
+    def validate(self, attrs):
+        request = self.context.get("request")
+        uploads = request.FILES.getlist("photos") if request else []
+        if self.instance is None and not uploads:
+            raise serializers.ValidationError({"photos": "Add at least one photo."})
+        errors = []
+        for uploaded in uploads:
+            try:
+                validate_image_file(uploaded)
+            except Exception as exc:
+                messages = getattr(exc, "messages", None) or [str(exc)]
+                errors.append(" ".join(messages))
+        if errors:
+            raise serializers.ValidationError({"photos": " ".join(errors)})
+        return attrs
+
+    def create(self, validated_data):
+        with transaction.atomic():
+            album = super().create(validated_data)
+            self._sync_photos(album)
+            return album
+
+    def update(self, instance, validated_data):
+        with transaction.atomic():
+            album = super().update(instance, validated_data)
+            self._sync_photos(album)
+            return album
+
+    def _sync_photos(self, album):
+        request = self.context.get("request")
+        if request is None:
+            return
+        remove_ids = _photo_ids(request.data.get("remove_photo_ids"))
+        if remove_ids:
+            album.photos.filter(pk__in=remove_ids).delete()
+        start = album.photos.count()
+        for offset, uploaded in enumerate(request.FILES.getlist("photos")):
+            AlbumPhoto.objects.create(album=album, image=uploaded, sort_order=start + offset)
+        cover_id = request.data.get("cover_photo_id")
+        if cover_id and str(cover_id).isdigit():
+            cover = album.photos.filter(pk=int(cover_id)).first()
+            if cover:
+                others = list(album.photos.exclude(pk=cover.pk).order_by("sort_order", "id"))
+                cover.sort_order = 0
+                cover.save(update_fields=["sort_order"])
+                for index, photo in enumerate(others, start=1):
+                    if photo.sort_order != index:
+                        photo.sort_order = index
+                        photo.save(update_fields=["sort_order"])
+        if not album.photos.exists():
+            raise serializers.ValidationError({"photos": "An album needs at least one photo."})
+
+
+class PublicAlbumSerializer(serializers.ModelSerializer):
+    cover = serializers.SerializerMethodField()
+    photos = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Album
+        fields = ("id", "name", "description", "source_url", "cover", "photos", "sort_order")
+
+    def get_cover(self, obj):
+        photo = next(iter(obj.photos.all()), None)
+        if not photo:
+            return ""
+        return absolute_file_url(self.context.get("request"), photo.image)
+
+    def get_photos(self, obj):
+        request = self.context.get("request")
+        return [absolute_file_url(request, photo.image) for photo in obj.photos.all()]
 
 
 def _clean_stat(item):

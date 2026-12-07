@@ -2,6 +2,8 @@ from django.urls import path
 
 from .auth_views import CsrfView, LoginView, LogoutView, MeView
 from .cms_views import (
+    AdminAlbumDetail,
+    AdminAlbumListCreate,
     AdminClientDetail,
     AdminClientListCreate,
     AdminDepartmentDetail,
@@ -15,15 +17,12 @@ from .cms_views import (
     AdminProductListCreate,
     AdminProjectDetail,
     AdminProjectListCreate,
-    AdminServiceDetail,
-    AdminServiceListCreate,
-    AdminSlideDetail,
-    AdminSlideListCreate,
     AdminTeamMemberDetail,
     AdminTeamMemberListCreate,
     AdminTechnologyListCreate,
     AdminTestimonialDetail,
     AdminTestimonialListCreate,
+    PublicAlbumList,
     PublicClientList,
     PublicDepartmentList,
     PublicFAQList,
@@ -63,6 +62,7 @@ urlpatterns = [
     path("departments/", PublicDepartmentList.as_view(), name="departments"),
     path("clients/", PublicClientList.as_view(), name="clients"),
     path("homepage/", PublicHomepage.as_view(), name="homepage"),
+    path("albums/", PublicAlbumList.as_view(), name="albums"),
     path("site/", PublicSite.as_view(), name="site"),
     path("admin/dashboard/", DashboardView.as_view(), name="admin-dashboard"),
     path("admin/portfolio/", AdminPortfolioDownload.as_view(), name="admin-portfolio"),
@@ -73,20 +73,12 @@ urlpatterns = [
         name="admin-inquiry-detail",
     ),
     path("admin/users/", AdminUserList.as_view(), name="admin-users"),
-    path("admin/slides/", AdminSlideListCreate.as_view(), name="admin-slides"),
-    path("admin/slides/<int:pk>/", AdminSlideDetail.as_view(), name="admin-slide-detail"),
     path("admin/technologies/", AdminTechnologyListCreate.as_view(), name="admin-technologies"),
     path("admin/projects/", AdminProjectListCreate.as_view(), name="admin-projects"),
     path(
         "admin/projects/<int:pk>/",
         AdminProjectDetail.as_view(),
         name="admin-project-detail",
-    ),
-    path("admin/services/", AdminServiceListCreate.as_view(), name="admin-services"),
-    path(
-        "admin/services/<int:pk>/",
-        AdminServiceDetail.as_view(),
-        name="admin-service-detail",
     ),
     path("admin/team/", AdminTeamMemberListCreate.as_view(), name="admin-team"),
     path(
@@ -123,6 +115,8 @@ urlpatterns = [
         name="admin-department-detail",
     ),
     path("admin/clients/", AdminClientListCreate.as_view(), name="admin-clients"),
+    path("admin/albums/", AdminAlbumListCreate.as_view(), name="admin-albums"),
+    path("admin/albums/<int:pk>/", AdminAlbumDetail.as_view(), name="admin-album-detail"),
     path(
         "admin/clients/<int:pk>/",
         AdminClientDetail.as_view(),

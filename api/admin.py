@@ -2,6 +2,8 @@ from django.contrib import admin, messages
 
 from .media import media_usage
 from .models import (
+    Album,
+    AlbumPhoto,
     Client,
     Department,
     FAQ,
@@ -10,8 +12,6 @@ from .models import (
     MediaAsset,
     Product,
     Project,
-    Service,
-    Slide,
     TeamMember,
     Technology,
     Testimonial,
@@ -38,12 +38,6 @@ class InquiryAdmin(admin.ModelAdmin):
     readonly_fields = ("created_at",)
 
 
-@admin.register(Slide)
-class SlideAdmin(CatalogAdmin):
-    list_display = ("name", "headline", "is_active", "sort_order")
-    search_fields = ("name", "headline", "accent", "description")
-
-
 @admin.register(Technology)
 class TechnologyAdmin(admin.ModelAdmin):
     list_display = ("name", "slug", "last_used_at")
@@ -56,11 +50,6 @@ class ProjectAdmin(CatalogAdmin):
     list_display = ("name", "category", "is_active", "sort_order")
     list_filter = ("is_active", "category")
     search_fields = ("name", "description", "url")
-
-
-@admin.register(Service)
-class ServiceAdmin(CatalogAdmin):
-    search_fields = ("name", "description")
 
 
 @admin.register(Product)
@@ -89,6 +78,19 @@ class TestimonialAdmin(CatalogAdmin):
 @admin.register(FAQ)
 class FAQAdmin(CatalogAdmin):
     search_fields = ("name", "answer")
+
+
+class AlbumPhotoInline(admin.TabularInline):
+    model = AlbumPhoto
+    extra = 1
+    fields = ("image", "sort_order")
+
+
+@admin.register(Album)
+class AlbumAdmin(CatalogAdmin):
+    list_display = ("name", "is_active", "sort_order")
+    search_fields = ("name", "description", "source_url")
+    inlines = [AlbumPhotoInline]
 
 
 @admin.register(Client)

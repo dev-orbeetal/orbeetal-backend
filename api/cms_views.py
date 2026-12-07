@@ -15,6 +15,7 @@ from rest_framework.response import Response
 from .caching import PublicCacheMixin
 from .media import media_usage
 from .models import (
+    Album,
     Client,
     Department,
     FAQ,
@@ -31,6 +32,7 @@ from .models import (
 from .permissions import IsStaffUser
 from .technologies import canonical_name, ensure_technology_catalog, remember_technology
 from .serializers import (
+    AlbumSerializer,
     ClientSerializer,
     DepartmentSerializer,
     FAQSerializer,
@@ -38,6 +40,7 @@ from .serializers import (
     MediaAssetSerializer,
     ProductSerializer,
     ProjectSerializer,
+    PublicAlbumSerializer,
     PublicClientSerializer,
     PublicDepartmentSerializer,
     PublicFAQSerializer,
@@ -49,8 +52,6 @@ from .serializers import (
     PublicSlideSerializer,
     PublicTeamMemberSerializer,
     PublicTestimonialSerializer,
-    ServiceSerializer,
-    SlideSerializer,
     TeamMemberSerializer,
     TechnologySerializer,
     TestimonialSerializer,
@@ -121,21 +122,6 @@ class PublicDepartmentList(PublicCacheMixin, ListAPIView):
     queryset = Department.objects.filter(is_active=True)
 
 
-class AdminSlideListCreate(ListCreateAPIView):
-    permission_classes = [IsStaffUser]
-    serializer_class = SlideSerializer
-    parser_classes = [MultiPartParser, FormParser, JSONParser]
-    pagination_class = None
-    queryset = Slide.objects.all()
-
-
-class AdminSlideDetail(RetrieveUpdateDestroyAPIView):
-    permission_classes = [IsStaffUser]
-    serializer_class = SlideSerializer
-    parser_classes = [MultiPartParser, FormParser, JSONParser]
-    queryset = Slide.objects.all()
-
-
 class AdminProjectListCreate(ListCreateAPIView):
     permission_classes = [IsStaffUser]
     serializer_class = ProjectSerializer
@@ -149,21 +135,6 @@ class AdminProjectDetail(RetrieveUpdateDestroyAPIView):
     serializer_class = ProjectSerializer
     parser_classes = [MultiPartParser, FormParser, JSONParser]
     queryset = Project.objects.all()
-
-
-class AdminServiceListCreate(ListCreateAPIView):
-    permission_classes = [IsStaffUser]
-    serializer_class = ServiceSerializer
-    parser_classes = [MultiPartParser, FormParser, JSONParser]
-    pagination_class = None
-    queryset = Service.objects.all()
-
-
-class AdminServiceDetail(RetrieveUpdateDestroyAPIView):
-    permission_classes = [IsStaffUser]
-    serializer_class = ServiceSerializer
-    parser_classes = [MultiPartParser, FormParser, JSONParser]
-    queryset = Service.objects.all()
 
 
 class AdminTeamMemberListCreate(ListCreateAPIView):
@@ -246,6 +217,18 @@ def _homepage():
     return obj
 
 
+class PublicAlbumList(PublicCacheMixin, ListAPIView):
+    authentication_classes = []
+    permission_classes = [AllowAny]
+    serializer_class = PublicAlbumSerializer
+    pagination_class = None
+    queryset = (
+        Album.objects.filter(is_active=True, photos__isnull=False)
+        .distinct()
+        .prefetch_related("photos")
+    )
+
+
 class PublicClientList(PublicCacheMixin, ListAPIView):
     authentication_classes = []
     permission_classes = [AllowAny]
@@ -270,6 +253,21 @@ class PublicHomepage(PublicCacheMixin, RetrieveAPIView):
 
     def get_object(self):
         return _homepage()
+
+
+class AdminAlbumListCreate(ListCreateAPIView):
+    permission_classes = [IsStaffUser]
+    serializer_class = AlbumSerializer
+    parser_classes = [MultiPartParser, FormParser, JSONParser]
+    pagination_class = None
+    queryset = Album.objects.prefetch_related("photos")
+
+
+class AdminAlbumDetail(RetrieveUpdateDestroyAPIView):
+    permission_classes = [IsStaffUser]
+    serializer_class = AlbumSerializer
+    parser_classes = [MultiPartParser, FormParser, JSONParser]
+    queryset = Album.objects.prefetch_related("photos")
 
 
 class AdminClientListCreate(ListCreateAPIView):
