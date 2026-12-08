@@ -1,5 +1,6 @@
 from django.core.management.base import BaseCommand
 
+from api.image_paths import align_named_icons, align_static_fallbacks
 from api.models import (
     Client,
     Department,
@@ -1149,15 +1150,35 @@ def upsert(model, payload, sort_order, fill_if_empty="description"):
     if obj is None:
         model.objects.create(sort_order=sort_order, is_active=True, **payload)
         return "created"
-    if not _is_empty(getattr(obj, fill_if_empty, None)):
-        return "skipped"
-    for key, value in payload.items():
-        if key == "name":
-            continue
-        setattr(obj, key, value)
-    obj.sort_order = sort_order
-    obj.save()
-    return "updated"
+    changed = False
+    # Existing copy stays. A renamed stock photo (png -> jpg) still has to follow.
+    if _is_empty(getattr(obj, fill_if_empty, None)):
+        for key, value in payload.items():
+            if key == "name":
+                continue
+            setattr(obj, key, value)
+        obj.sort_order = sort_order
+        changed = True
+    if align_static_fallbacks(obj, payload):
+        changed = True
+    if changed:
+        obj.save()
+        return "updated"
+    return "skipped"
+
+
+def _align_homepage_images(homepage):
+    changed = align_static_fallbacks(homepage, HOMEPAGE)
+    for field in ("expertise_items", "why_items"):
+        items, icons_changed = align_named_icons(
+            getattr(homepage, field) or [], HOMEPAGE.get(field) or []
+        )
+        if icons_changed:
+            setattr(homepage, field, items)
+            changed = True
+    if changed:
+        homepage.save()
+    return changed
 
 
 class Command(BaseCommand):
@@ -1240,8 +1261,11 @@ class Command(BaseCommand):
                 setattr(homepage, key, value)
             homepage.save()
             updated_total += 1
-        elif _backfill_expertise_stacks(homepage):
-            updated_total += 1
+        else:
+            if _backfill_expertise_stacks(homepage):
+                updated_total += 1
+            if _align_homepage_images(homepage):
+                updated_total += 1
 
         self.stdout.write(
             self.style.SUCCESS(
